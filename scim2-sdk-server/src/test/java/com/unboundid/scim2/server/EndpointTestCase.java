@@ -824,7 +824,9 @@ public class EndpointTestCase extends JerseyTestNg.ContainerPerClassTest
       ErrorResponse errorResponse = response.readEntity(ErrorResponse.class);
       assertThat(errorResponse.getStatus()).isEqualTo(400);
       assertThat(errorResponse.getScimType()).isEqualTo("invalidSyntax");
-      assertThat(errorResponse.getDetail()).isNotNull();
+      assertThat(errorResponse.getDetail())
+          .contains("Unable to parse request")
+          .contains("at line: 1, column: 2");
     }
 
     // Now with application/json
@@ -838,6 +840,64 @@ public class EndpointTestCase extends JerseyTestNg.ContainerPerClassTest
       assertThat(response.getStatus()).isEqualTo(400);
       assertThat(response.getMediaType())
           .isEqualTo(MediaType.APPLICATION_JSON_TYPE);
+    }
+  }
+
+  /**
+   * When deserializing a GenericScimResource, any errors are most likely caused
+   * by a malformed JSON. This test verifies that the exception message surfaces
+   * useful Jackson information in this case.
+   */
+  @Test
+  public void testJacksonExceptionMapper()
+  {
+    WebTarget target = target().register(
+        new JacksonJsonProvider(JsonUtils.createJsonMapper()));
+
+    // Use an invalid JSON object that does not have a colon.
+    String badJson = "{\"userName\" \"bob\"}";
+
+    var request = target.path("CustomContent").path("generic").request()
+        .accept(MEDIA_TYPE_SCIM);
+
+    try (Response response = request.post(
+        Entity.entity(badJson, MediaType.APPLICATION_JSON_TYPE)))
+    {
+      assertThat(response.getStatus()).isEqualTo(400);
+      ErrorResponse errorResponse = response.readEntity(ErrorResponse.class);
+      assertThat(errorResponse.getScimType()).isEqualTo("invalidSyntax");
+
+      // The relevant Jackson info must be displayed for backward compatibility.
+      assertThat(errorResponse.getDetail()).contains("was expecting a colon");
+    }
+
+    // Test the case where the JacksonExceptionMapper handles a ScimException.
+    // Use an invalid remove patch request to trigger the exception.
+    String invalidPatch = """
+        {
+          "schemas": [ "urn:ietf:params:scim:api:messages:2.0:PatchOp" ],
+          "Operations": [
+            {
+              "op": "remove",
+              "path": "emails",
+              "value": [ "alice@example.com" ]
+            }
+          ]
+        }""";
+
+    request = target.path("CustomContent").request()
+        .accept(MediaType.APPLICATION_JSON_TYPE, ServerUtils.MEDIA_TYPE_SCIM_TYPE);
+
+    try (Response response = request.method("PATCH",
+        Entity.entity(invalidPatch, MediaType.APPLICATION_JSON_TYPE)))
+    {
+      // The returned server response should match the initial ScimException.
+      assertThat(response.getStatus()).isEqualTo(400);
+      ErrorResponse errorResponse = response.readEntity(ErrorResponse.class);
+      assertThat(errorResponse.getScimType()).isEqualTo("invalidSyntax");
+      assertThat(errorResponse.getDetail())
+          .startsWith("A 'value' is unsupported for remove operations")
+          .endsWith("Path: emails");
     }
   }
 

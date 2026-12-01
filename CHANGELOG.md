@@ -18,6 +18,14 @@ Changed behavior when deserializing `EnterpriseUserExtension` JSON objects where
 is set to a string instead of an appropriate complex object. The string will be treated as a complex
 object of `{ "value": "originalString" }`.
 
+Fixed an issue where the `JacksonExceptionMapper` would print location data when it was unavailable
+("at line: -1, column: -1"). As part of this update, the exception message for GenericScimResource
+deserialization errors was changed to provide more information (e.g., "Unexpected character").
+
+When creating a remove patch operation with a `value`, paths other than "members" continue to throw
+a `BadRequestException`. This exception has been updated to include a `scimType` value of
+"invalidSyntax". The exception message was also updated to provide more clarity.
+
 ## 6.1.0 - 2026-Oct-15
 Added support for [RFC 9944](https://datatracker.ietf.org/doc/html/rfc9944), an update to the SCIM
 standard describing device management with SCIM. For an overview on leveraging device management
