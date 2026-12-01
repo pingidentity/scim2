@@ -23,8 +23,7 @@ Fixed an issue where the `JacksonExceptionMapper` would print location data when
 deserialization errors was changed to provide more information (e.g., "Unexpected character").
 
 When creating a remove patch operation with a `value`, paths other than "members" continue to throw
-a `BadRequestException`. This exception has been updated to include a `scimType` value of
-"invalidSyntax". The exception message was also updated to provide more clarity.
+a `BadRequestException`. This exception has been updated to use a `scimType` of "invalidSyntax".
 
 ## 6.1.0 - 2026-Oct-15
 Added support for [RFC 9944](https://datatracker.ietf.org/doc/html/rfc9944), an update to the SCIM

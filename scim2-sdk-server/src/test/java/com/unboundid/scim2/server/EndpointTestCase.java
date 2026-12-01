@@ -896,8 +896,8 @@ public class EndpointTestCase extends JerseyTestNg.ContainerPerClassTest
       ErrorResponse errorResponse = response.readEntity(ErrorResponse.class);
       assertThat(errorResponse.getScimType()).isEqualTo("invalidSyntax");
       assertThat(errorResponse.getDetail())
-          .startsWith("A 'value' is unsupported for remove operations")
-          .endsWith("Path: emails");
+          .startsWith("Cannot create the operation since it has a value")
+          .endsWith("invalid 'emails' path.");
     }
   }
 

@@ -510,7 +510,8 @@ public class NonStandardRemoveOperationTest
             """;
     assertThatThrownBy(() -> reader.readValue(invalidPath))
         .isInstanceOf(JacksonException.class)
-        .hasMessageContaining("A 'value' is unsupported for remove operations")
+        .hasMessageContaining("Cannot create the operation since it has a")
+        .hasMessageContaining("value, but an invalid 'emails' path.")
         .cause().isInstanceOfSatisfying(BadRequestException.class,
             // The underlying ScimException must have the appropriate scimType
             // for backward compatibility.
@@ -532,8 +533,8 @@ public class NonStandardRemoveOperationTest
             """;
     assertThatThrownBy(() -> reader.readValue(operationWithFilter))
         .isInstanceOf(JacksonException.class)
-        .hasMessageContaining("A 'value' is unsupported for remove operations")
-        .hasMessageContaining("Path: members[value sw");
+        .hasMessageContaining("Cannot create the operation since it has a")
+        .hasMessageContaining("value, but an invalid 'members[value sw");
 
     // Applying this operation is invalid because the Member field has other
     // attributes such as '$ref' and 'display', but it does not have 'value'.
