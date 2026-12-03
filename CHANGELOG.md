@@ -2,6 +2,8 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## 6.1.2 - TBD
+
 ## 6.1.1 - 2026-Dec-03
 Added a new `Filter.getLeafComponents()` method to simplify filter analysis when dealing with
 complicated filter trees. This method returns all subordinate leaf filters in a flat list so that
